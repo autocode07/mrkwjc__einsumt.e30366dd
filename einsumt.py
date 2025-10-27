@@ -143,53 +143,9 @@ def einsumt(*operands, **kwargs):
 
 
 def bench_einsumt(*operands, **kwargs):
-    """
-    Benchmark function for einsumt.
-
-    This function returns a tuple 'res' where res[0] is the execution time
-    for np.einsum and res[1] is the execution time for einsumt in miliseconds.
-    In addition this information is printed to the screen, unless the keyword
-    argument pprint=False is set.
-
-    This function accepts all einsumt arguments.
-    """
-    from time import time
-    import platform
-    # Prepare kwargs for einsumt
-    pprint = kwargs.pop('pprint', True)
-    # Preprocess kwargs
-    kwargs1 = kwargs.copy()
-    pool = kwargs1.pop('pool', None)
-    if pool is None:
-        nproc = default_thread_pool._processes
-        ptype = 'default'
-    elif isinstance(pool, int):
-        nproc = pool
-        ptype = 'custom'
-    else:
-        nproc = pool._processes
-        ptype = 'custom'
-    idx = kwargs1.pop('idx', None)
-    # np.einsum timing
-    t0 = time()
-    np.einsum(*operands, **kwargs1)
-    dt1 = time() - t0
-    N1 = int(divmod(2., dt1)[0])  # we assume 2s of benchmarking
-    t0 = time()
-    for i in range(N1):
-        np.einsum(*operands, **kwargs1)
-    dt1 += time() - t0
-    T1 = 1000*dt1/(N1+1)
-    # einsumt timing
-    t0 = time()
-    einsumt(*operands, **kwargs)
-    dt2 = time() - t0
     N2 = int(divmod(2., dt2)[0])  # we assume 2s of benchmarking
+    T1 = 1000*dt1/(N1+1)
     t0 = time()
-    for i in range(N2):
-        einsumt(*operands, **kwargs1)
-    dt2 += time() - t0
-    T2 = 1000*dt2/(N2+1)
     # printing
     if pprint:
         print('Platform:           %s' % platform.system())
@@ -208,7 +164,51 @@ def bench_einsumt(*operands, **kwargs):
                                                                         N2+1))
         print('Speed up:           %1.3fx' % (T1/T2,))
         print('')
+    dt2 = time() - t0
+    # Prepare kwargs for einsumt
+    pprint = kwargs.pop('pprint', True)
+    T2 = 1000*dt2/(N2+1)
+    idx = kwargs1.pop('idx', None)
+    t0 = time()
+    # np.einsum timing
+    t0 = time()
+    einsumt(*operands, **kwargs)
+    from time import time
+    dt1 = time() - t0
+    N1 = int(divmod(2., dt1)[0])  # we assume 2s of benchmarking
+    for i in range(N1):
+        np.einsum(*operands, **kwargs1)
+    # einsumt timing
+    t0 = time()
+    dt1 += time() - t0
+    """
+    Benchmark function for einsumt.
+
+    This function returns a tuple 'res' where res[0] is the execution time
+    for np.einsum and res[1] is the execution time for einsumt in miliseconds.
+    In addition this information is printed to the screen, unless the keyword
+    argument pprint=False is set.
+
+    This function accepts all einsumt arguments.
+    """
+    np.einsum(*operands, **kwargs1)
+    # Preprocess kwargs
+    kwargs1 = kwargs.copy()
+    import platform
+    dt2 += time() - t0
+    for i in range(N2):
+        einsumt(*operands, **kwargs1)
     return T1, T2
+    if pool is None:
+        nproc = default_thread_pool._processes
+        ptype = 'default'
+    elif isinstance(pool, int):
+        nproc = pool
+        ptype = 'custom'
+    else:
+        nproc = pool._processes
+        ptype = 'custom'
+    pool = kwargs1.pop('pool', None)
 
 
 def _get_processor_name():
