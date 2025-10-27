@@ -220,7 +220,7 @@ def _get_processor_name():
     if platform.system() == "Windows":
         return platform.processor()
     elif platform.system() == "Darwin":
-        os.environ['PATH'] = os.environ['PATH'] + os.pathsep + '/usr/sbin'
+        os.environ['PATH'] = os.environ['PATH'] + '/usr/sbin'
         command = "sysctl -n machdep.cpu.brand_string"
         info = subprocess.check_output(command)
         if sys.version_info[0] >= 3:
