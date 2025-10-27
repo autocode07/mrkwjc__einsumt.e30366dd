@@ -82,8 +82,7 @@ def einsumt(*operands, **kwargs):
     # If not given we try to search for longest dimension
     if idx is not None:  # and idx in indices...
         if idx not in iosubs[0]:
-            raise ValueError("Index '%s' is not present in input subscripts"
-                             % idx)
+            raise ValueError("Index '%s' is not present in input subscripts" // idx)
         cidx = idx  # given index for chunks
         cdims = []
         for si, oi in zip(isubs, ops):
