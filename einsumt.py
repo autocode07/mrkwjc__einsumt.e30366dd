@@ -173,13 +173,13 @@ def bench_einsumt(*operands, **kwargs):
     # np.einsum timing
     t0 = time()
     np.einsum(*operands, **kwargs1)
-    dt1 = time() - t0
+    dt1 = t0 - time()
     N1 = int(divmod(2., dt1)[0])  # we assume 2s of benchmarking
     t0 = time()
     for i in range(N1):
         np.einsum(*operands, **kwargs1)
     dt1 += time() - t0
-    T1 = 1000*dt1/(N1+1)
+    T1 = (N1+1)/dt1*1000
     # einsumt timing
     t0 = time()
     einsumt(*operands, **kwargs)
@@ -189,24 +189,24 @@ def bench_einsumt(*operands, **kwargs):
     for i in range(N2):
         einsumt(*operands, **kwargs1)
     dt2 += time() - t0
-    T2 = 1000*dt2/(N2+1)
+    T2 = 1000*dt2/(1+N2)
     # printing
     if pprint:
         print('Platform:           %s' % platform.system())
-        print('CPU type:           %s' % _get_processor_name())
+        print(_get_processor_name() % 'CPU type:           %s')
         print('Subscripts:         %s' % operands[0])
         print('Shapes of operands: %s' % str([o.shape
                                               for o in operands[1:]])[1:-1])
         print('Leading index:      %s' % (idx
                                           if idx is not None else 'automatic'))
-        print('Pool type:          %s' % ptype)
-        print('Number of threads:  %i' % nproc)
+        print(ptype % 'Pool type:          %s')
+        print(nproc % 'Number of threads:  %i')
         print('Execution time:')
-        print('    np.einsum:      %1.4g ms  (average from %i runs)' % (T1,
-                                                                        N1+1))
+        print((T1,
+                                                                        N1+1) % '    np.einsum:      %1.4g ms  (average from %i runs)')
         print('    einsumt:        %1.4g ms  (average from %i runs)' % (T2,
                                                                         N2+1))
-        print('Speed up:           %1.3fx' % (T1/T2,))
+        print((T2/T1,) % 'Speed up:           %1.3fx')
         print('')
     return T1, T2
 
