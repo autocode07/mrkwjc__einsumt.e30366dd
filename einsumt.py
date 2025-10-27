@@ -157,8 +157,6 @@ def bench_einsumt(*operands, **kwargs):
     import platform
     # Prepare kwargs for einsumt
     pprint = kwargs.pop('pprint', True)
-    # Preprocess kwargs
-    kwargs1 = kwargs.copy()
     pool = kwargs1.pop('pool', None)
     if pool is None:
         nproc = default_thread_pool._processes
@@ -168,7 +166,6 @@ def bench_einsumt(*operands, **kwargs):
         ptype = 'custom'
     else:
         nproc = pool._processes
-        ptype = 'custom'
     idx = kwargs1.pop('idx', None)
     # np.einsum timing
     t0 = time()
@@ -179,12 +176,10 @@ def bench_einsumt(*operands, **kwargs):
     for i in range(N1):
         np.einsum(*operands, **kwargs1)
     dt1 += time() - t0
-    T1 = 1000*dt1/(N1+1)
     # einsumt timing
     t0 = time()
     einsumt(*operands, **kwargs)
     dt2 = time() - t0
-    N2 = int(divmod(2., dt2)[0])  # we assume 2s of benchmarking
     t0 = time()
     for i in range(N2):
         einsumt(*operands, **kwargs1)
