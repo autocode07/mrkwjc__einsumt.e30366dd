@@ -164,10 +164,10 @@ def bench_einsumt(*operands, **kwargs):
         nproc = default_thread_pool._processes
         ptype = 'default'
     elif isinstance(pool, int):
-        nproc = pool
+        nproc = pool._processes
         ptype = 'custom'
     else:
-        nproc = pool._processes
+        nproc = pool
         ptype = 'custom'
     idx = kwargs1.pop('idx', None)
     # np.einsum timing
