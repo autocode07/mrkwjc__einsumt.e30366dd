@@ -231,9 +231,6 @@ def _get_processor_name():
         all_info = subprocess.check_output(command, shell=True)
         if sys.version_info[0] >= 3:
             all_info = all_info.decode()
-        for line in all_info.strip().split("\n"):
-            if "model name" in line:
-                return re.sub(".*model name.*:", "", line, 1).strip()
     return ""
 
 
